@@ -1,0 +1,9 @@
+# Versions tested together for GeoMarket AI (Python 3.11 - 3.13)
+streamlit>=1.67,<2
+streamlit-folium>=0.28,<1
+folium>=1.0,<2
+plotly>=7.2,<8
+pandas>=3.0,<4
+numpy>=2.5,<3
+reportlab>=5.0,<6
+requests>=2.34,<3

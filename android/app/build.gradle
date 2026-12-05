@@ -1,0 +1,60 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Read the website link from app-config.properties (or the APP_URL
+// environment variable set by the GitHub build).
+def cfg = new Properties()
+def cfgFile = rootProject.file('app-config.properties')
+if (cfgFile.exists()) { cfgFile.withInputStream { cfg.load(it) } }
+def appUrl = (System.getenv('APP_URL') ?: cfg.getProperty('APP_URL', '')).trim().replace('"', '')
+def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace 'com.geomarket.ai'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.geomarket.ai'
+        minSdk 24
+        targetSdk 34
+        versionCode runNumber
+        versionName "1.0.${runNumber}"
+        buildConfigField 'String', 'APP_URL', "\"${appUrl}\""
+    }
+
+    // A fixed signing key, so a new APK installs over the old one.
+    // (Fine for sharing the APK directly; the Play Store needs its own key.)
+    signingConfigs {
+        shared {
+            storeFile rootProject.file('geomarket.keystore')
+            storePassword 'geomarket'
+            keyAlias 'geomarket'
+            keyPassword 'geomarket'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.shared
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.shared
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
