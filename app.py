@@ -168,7 +168,7 @@ def page_home():
             "analytics and marketing strategy to show where competitors cluster, where customers come from, and "
             "how to position a new business in Islamabad and Rawalpindi.",
             eyebrow="Location intelligence for entrepreneurs",
-            pills=["12 research areas", "8 business types", "Explainable scoring", "marketing advisor", "PDF reports"])
+            pills=["12 research areas", "8 business types", "Explainable scoring", "Marketing advisor", "PDF reports"])
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
