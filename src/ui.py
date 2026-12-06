@@ -64,7 +64,18 @@ h1, h2, h3 {{ color: {PALETTE['navy']}; letter-spacing: -0.02em; }}
     color: {PALETTE['slate']}; font-size: .78rem; }}
 .gm-step {{ font-weight: 800; color: {PALETTE['teal']}; font-size: 1.4rem; }}
 div[data-testid="stMetric"] {{ background: white; border: 1px solid {PALETTE['border']}; border-radius: 12px; padding: .6rem .9rem; }}
-.stTabs [data-baseweb="tab-list"] {{ gap: .3rem; }}
+.stTabs [data-baseweb="tab-list"] {{ gap: .3rem; overflow-x: auto; }}
+@media (max-width: 640px) {{
+    .block-container {{ padding: 1rem .8rem 2rem; }}
+    .gm-hero {{ padding: 1.6rem 1.3rem; border-radius: 16px; }}
+    .gm-hero h1 {{ font-size: 1.9rem; }}
+    .gm-hero p {{ font-size: .95rem; }}
+    .gm-kpi {{ min-height: 0; padding: .8rem .9rem; margin-bottom: .5rem; }}
+    .gm-kpi .value {{ font-size: 1.35rem !important; }}
+    .gm-card {{ margin-bottom: .6rem; }}
+    .gm-section h2 {{ font-size: 1.15rem; }}
+    .stTabs [data-baseweb="tab"] {{ padding: .45rem .7rem; font-size: .85rem; white-space: nowrap; }}
+}}
 .stTabs [data-baseweb="tab"] {{ border-radius: 8px 8px 0 0; padding: .5rem 1rem; font-weight: 600; }}
 </style>
 """
