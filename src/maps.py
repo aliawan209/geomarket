@@ -126,3 +126,24 @@ def gap_map(result) -> folium.Map:
     folium.Circle((result.lat, result.lon), radius=result.radius_m, color=PALETTE["navy"], weight=2,
                   dash_array="6 6", fill=False).add_to(m)
     return m
+
+
+def simple_map(result, customer_categories: list[str]) -> folium.Map:
+    """Easy-to-read map: red = competitors, blue = places that bring customers."""
+    zoom = 16 if result.radius_m <= 500 else 15 if result.radius_m <= 1000 else 14
+    m = base_map((result.lat, result.lon), zoom)
+    folium.Circle((result.lat, result.lon), radius=result.radius_m, color=PALETTE["navy"], weight=2,
+                  fill=True, fill_opacity=0.04, dash_array="6 6").add_to(m)
+    folium.Marker((result.lat, result.lon), tooltip=result.name,
+                  icon=folium.Icon(color="darkblue", icon="star", prefix="fa")).add_to(m)
+    places = result.places
+    for _, row in places[places["category"].isin(customer_categories)].iterrows():
+        folium.CircleMarker((row["lat"], row["lon"]), radius=5, color="white", weight=1, fill=True,
+                            fill_color="#2563EB", fill_opacity=0.85,
+                            tooltip=f"{row['name']} ({row['category']})").add_to(m)
+    for _, row in places[places["category"] == result.category].iterrows():
+        folium.CircleMarker((row["lat"], row["lon"]), radius=8, color="white", weight=2, fill=True,
+                            fill_color="#DC2626", fill_opacity=0.95,
+                            tooltip=f"Competitor: {row['name']}",
+                            popup=folium.Popup(_popup_html(row, True), max_width=260)).add_to(m)
+    return m

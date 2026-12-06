@@ -11,6 +11,17 @@ OpenStreetMap data, spatial analytics and marketing frameworks (STP, differentia
 
 ---
 
+## How to use it (for everyone)
+
+1. Open **https://geomarket-pk.streamlit.app** or the GeoMarket phone app.
+2. **Find a Location** (the first screen): tap the business you want to open, then the city.
+3. Read your answer: the best area, the **top 3 places** with simple reasons
+   (✅ good, ⚠️ watch out), and a map (🔴 competitors, 🔵 places that bring customers).
+4. Tap **Download report (PDF)** to keep or share it, or **Ask for advice** to ask a question.
+
+Ratings: **Great spot** (70+), **Good spot** (55-70), **Think twice** (40-55), **Not recommended** (below 40).
+On a phone, tap **»** at the top left to open the menu. Detailed analysis lives under **Expert tools**.
+
 ## What the app does
 
 | Page | What you can do |

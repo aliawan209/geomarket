@@ -14,7 +14,7 @@ import pandas as pd
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import charts, config, maps, ui
+from src import charts, config, maps, simple, ui
 from src.ai_advisor import ENGINE_RULES, advise, build_report, llm_provider, report_to_markdown
 from src.analysis import AreaResult, run_analysis
 from src.competitors import nearest_competitors
@@ -24,7 +24,7 @@ from src.scoring import factor_table
 from src.spatial import haversine_m, nearest_neighbour_distances
 
 st.set_page_config(page_title=f"{config.APP_NAME} · Islamabad & Rawalpindi", page_icon="📍",
-                   layout="wide", initial_sidebar_state="expanded")
+                   layout="wide", initial_sidebar_state="collapsed")
 ui.inject_css()
 
 # ==========================================================================
@@ -493,19 +493,19 @@ def page_advisor():
     provider = llm_provider()
     engine_html = (f'<span class="gm-badge ai">Advisor engine: {provider} (grounded in app data)</span>' if provider
                    else '<span class="gm-badge real">Rule-based analytics engine - no API key required</span>')
-    ui.page_header("Marketing Advisor", "Ask marketing and location questions. Answers are generated from the "
-                   "app's computed analytics - never from invented figures.", "Feature E")
-    st.markdown(engine_html, unsafe_allow_html=True)
-    if not provider:
-        st.caption("Add ANTHROPIC_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY (see README) to enable LLM-written answers. "
-                   "Without a key, a transparent rule-based engine produces the recommendations.")
+    ui.page_header("Ask for Advice", "Ask anything about where to open your business and how to attract "
+                   "customers. Tap an example or type your own question.", "Marketing advisor")
+    with st.expander("ℹ️ How answers are made"):
+        st.markdown(engine_html, unsafe_allow_html=True)
+        st.caption("Answers use only GeoMarket's map analysis - never invented figures. Add ANTHROPIC_API_KEY, "
+                   "OPENAI_API_KEY or GEMINI_API_KEY (see README) for AI-written answers.")
     c1, c2, c3 = st.columns([1.2, 1, 1])
     with c1:
-        focus = location_picker("adv_loc", "Focus location (used when your question names no area)")
+        focus = location_picker("adv_loc", "Area")
     with c2:
-        cat = st.selectbox("Default business type", list(config.BUSINESS_CATEGORIES),
+        cat = st.selectbox("Business type", list(config.BUSINESS_CATEGORIES),
                            index=list(config.BUSINESS_CATEGORIES).index(cat), key="adv_cat")
-    use_llm = c3.toggle("Use AI model if available", value=True, disabled=not provider)
+    use_llm = c3.toggle("Use AI model", value=True) if provider else False
 
     names = list(all_locations())
     cache: dict[str, list[AreaResult]] = {}
@@ -515,7 +515,7 @@ def page_advisor():
             cache[category] = get_results(names, category)
         return cache[category]
 
-    tab_chat, tab_report = st.tabs(["Ask a question", "Full marketing report"])
+    tab_chat, tab_report = st.tabs(["💬 Ask a question", "📋 Full marketing plan"])
     with tab_chat:
         area_short = focus.split(" (")[0]
         samples = {
@@ -568,8 +568,8 @@ def page_advisor():
 
 def page_reports():
     cat, radius, _ = settings()
-    ui.page_header("Professional Reports", "Generate a PDF with map, competitor analysis, opportunity score, "
-                   "marketing recommendations, and data sources.", "Feature G")
+    ui.page_header("Get a Report", "Download a PDF with a map, competitors, the rating and marketing advice - "
+                   "ready to print or share.", "PDF report")
     names = list(all_locations())
     c1, c2 = st.columns([2, 1])
     picked = c1.multiselect("Locations to include (1-6)", names, default=[st.session_state.get("focus_location", names[0])],
@@ -656,36 +656,185 @@ sector-level analysis, so population figures are deliberately **not** used or es
         st.dataframe(pd.DataFrame([{"Area": n, **a} for n, a in config.AREAS.items()]), width="stretch", hide_index=True)
 
 
+
+# ==========================================================================
+# Simple screens for everyday users
+# ==========================================================================
+CITY_CHOICES = ["Islamabad & Rawalpindi", "Islamabad", "Rawalpindi"]
+
+
+def _sync_category():
+    """Keep the expert pages on the same business type the user picked here."""
+    if st.session_state.get("find_cat"):
+        st.session_state["category"] = st.session_state["find_cat"]
+
+
+def _verdict_chip(score: float) -> str:
+    v = simple.verdict(score)
+    return (f'<span style="background:{v["color"]};color:white;padding:.25rem .7rem;border-radius:999px;'
+            f'font-weight:700;font-size:.85rem;white-space:nowrap">{v["label"]}</span>')
+
+
+def _rating_bar(score: float) -> str:
+    v = simple.verdict(score)
+    return (f'<div style="display:flex;align-items:center;gap:.6rem;margin:.5rem 0 .2rem">'
+            f'<div style="flex:1;height:10px;background:#E2E8F0;border-radius:99px;overflow:hidden">'
+            f'<div style="width:{max(3, min(score, 100)):.0f}%;height:100%;background:{v["color"]}"></div></div>'
+            f'<b style="color:{ui.PALETTE["navy"]}">{score:.0f}/100</b></div>')
+
+
+def page_find():
+    st.markdown(f"""<div class="gm-hero" style="padding:2rem 2rem 1.7rem">
+        <div class="gm-eyebrow">GeoMarket · Islamabad &amp; Rawalpindi</div>
+        <h1 style="font-size:2.1rem">Where should I open my business?</h1>
+        <p>Answer 2 quick questions. GeoMarket checks competitors, customers and transport in
+        12 areas and tells you which ones look best.</p></div>""", unsafe_allow_html=True)
+    q1, q2, q3 = st.columns(3)
+    q1.page_link(PAGES["advisor"], label="Ask for advice", icon=":material/chat:")
+    q2.page_link(PAGES["reports"], label="Get a report", icon=":material/picture_as_pdf:")
+    q3.page_link(PAGES["help"], label="How to use", icon=":material/help:")
+
+    st.markdown("### 1️⃣ What business do you want to open?")
+    cat = st.pills("Business type", list(config.BUSINESS_CATEGORIES), selection_mode="single", key="find_cat",
+                   format_func=lambda c: f"{simple.BUSINESS_ICONS.get(c, '')} {c}",
+                   label_visibility="collapsed", on_change=_sync_category)
+    st.markdown("### 2️⃣ Where are you looking?")
+    city = st.pills("City", CITY_CHOICES, selection_mode="single", default=CITY_CHOICES[0], key="find_city",
+                    label_visibility="collapsed") or CITY_CHOICES[0]
+    if not cat:
+        st.info("👆 Tap the type of business you want to open to see the results.")
+        st.page_link(PAGES["help"], label="New here? See how to use GeoMarket", icon=":material/help:")
+        return
+
+    names = [n for n, a in config.AREAS.items() if city == CITY_CHOICES[0] or a["city"] == city]
+    with st.spinner(f"Checking {len(names)} areas for you… the first time can take up to a minute"):
+        results = get_results(names, cat)
+    data_banner(results)
+    ranked = sorted(results, key=lambda r: r.score["total"], reverse=True)
+    best = ranked[0]
+    v = simple.verdict(best.score["total"])
+
+    st.markdown("### 3️⃣ Your answer")
+    st.markdown(f"""<div class="gm-card" style="border-left:6px solid {v['color']};padding:1.3rem 1.4rem">
+        <div style="font-size:1.45rem;font-weight:800;color:{ui.PALETTE['navy']}">
+        {simple.BUSINESS_ICONS.get(cat, '')} {ui.esc(simple.headline(results, cat))}</div>
+        <p style="margin-top:.4rem;font-size:1rem">{ui.esc(v['meaning'])}</p></div>""", unsafe_allow_html=True)
+
+    st.markdown("#### 🏆 Top 3 places")
+    cols = st.columns(min(3, len(ranked)))
+    for i, (col, r) in enumerate(zip(cols, ranked[:3]), 1):
+        with col.container(border=True):
+            st.markdown(f"<div style='color:{ui.PALETTE['slate']};font-weight:700'>#{i} · {r.city}</div>"
+                        f"<div style='font-size:1.3rem;font-weight:800;color:{ui.PALETTE['navy']};margin:.1rem 0 .4rem'>"
+                        f"{ui.esc(r.name.split(' (')[0])}</div>{_verdict_chip(r.score['total'])}"
+                        f"{_rating_bar(r.score['total'])}", unsafe_allow_html=True)
+            icon = {"good": "✅", "bad": "⚠️", "info": "ℹ️"}
+            st.markdown("\n".join(f"- {icon[k]} {t}" for k, t in simple.reasons(r)))
+
+    st.markdown("#### 🗺️ See it on the map")
+    pick = st.selectbox("Choose an area", [r.name for r in ranked], key="find_map_area",
+                        format_func=lambda n: f"{n.split(' (')[0]} - {simple.verdict(next(x for x in ranked if x.name == n).score['total'])['label']}")
+    chosen = next(r for r in ranked if r.name == pick)
+    customer_cats = [c for c in simple.CUSTOMER_PLACES
+                     if c in config.GENERATOR_RELEVANCE.get(cat, {}) or c in config.INSTITUTION_RELEVANCE.get(cat, {})]
+    st.markdown(f"🔴 **Red** = other {simple.noun(cat)} (your competitors) &nbsp;&nbsp; 🔵 **Blue** = places that "
+                f"bring customers &nbsp;&nbsp; ⭐ = centre of {chosen.name.split(' (')[0]}")
+    st_folium(maps.simple_map(chosen, customer_cats), height=430, use_container_width=True, returned_objects=[],
+              key=f"find_map_{chosen.name}_{cat}")
+
+    with st.expander(f"📋 See all {len(ranked)} areas"):
+        for i, r in enumerate(ranked, 1):
+            st.markdown(f"<div style='display:flex;justify-content:space-between;align-items:center;padding:.45rem 0;"
+                        f"border-bottom:1px solid #E2E8F0'><span><b>{i}. {ui.esc(r.name.split(' (')[0])}</b> "
+                        f"<span style='color:#64748B'>· {r.city} · {r.competition['n_competitors']} "
+                        f"{simple.noun(cat, r.competition['n_competitors'])}</span></span>"
+                        f"{_verdict_chip(r.score['total'])}</div>", unsafe_allow_html=True)
+
+    st.markdown("#### ✅ What to do next")
+    st.markdown("\n".join(f"{i}. {s}" for i, s in enumerate(simple.NEXT_STEPS, 1)))
+
+    c1, c2 = st.columns(2)
+    key = f"simple_pdf_{cat}_{city}"
+    if key not in st.session_state:
+        st.session_state[key] = generate_pdf(ranked[:3], cat)
+    c1.download_button("📄 Download report (PDF)", st.session_state[key],
+                       f"GeoMarket_{cat.replace(' ', '_')}_top3.pdf", "application/pdf", type="primary",
+                       width="stretch")
+    with c2:
+        st.page_link(PAGES["advisor"], label="Ask a question about this", icon=":material/chat:")
+    st.caption("Ratings are a guide based on public map data, not a guarantee. Some shops may be missing from the "
+               "map, and rent or footfall are not included. Always visit an area before you decide.")
+
+
+def page_help():
+    ui.page_header("How to use GeoMarket", "Find the best place for your business in 3 steps. No experience needed.",
+                   "Help")
+    steps = [("1", "Pick your business", "On the Find a Location screen, tap what you want to open: café, "
+                                         "restaurant, clothing shop, grocery, salon, pharmacy, gym or bookshop."),
+             ("2", "Pick the city", "Choose Islamabad, Rawalpindi, or both. GeoMarket checks 12 well-known "
+                                    "commercial areas."),
+             ("3", "Read your answer", "You get the best area, the top 3 places with simple reasons, and a map. "
+                                       "Download the PDF to keep or share it.")]
+    cols = st.columns(3)
+    for col, (n, t, d) in zip(cols, steps):
+        col.markdown(f'<div class="gm-card"><div class="gm-step">{n}</div><h4>{t}</h4><p>{d}</p></div>',
+                     unsafe_allow_html=True)
+    st.page_link(PAGES["find"], label="Start now: Find a Location", icon=":material/search:")
+    ui.section("What do the ratings mean?")
+    for minimum, label, color, meaning in simple.VERDICTS:
+        st.markdown(f"{_verdict_chip(minimum + 1 if minimum else 20)} &nbsp; {meaning}", unsafe_allow_html=True)
+    ui.section("Common questions")
+    faq = [
+        ("How does GeoMarket decide?", "It counts, within 1 km of each area's centre: competitors (shops like "
+         "yours), places that bring customers (offices, colleges, malls, hospitals), and how easy the area is to "
+         "reach (bus stops, parking). Fewer competitors plus more customer places gives a better rating."),
+        ("Where does the information come from?", "From OpenStreetMap, a free public map of the world. Some small "
+         "shops are not on it, so use the results as a guide and check in person."),
+        ("Why is it slow sometimes?", "If nobody has used the app for a while, the server sleeps. The first visit "
+         "takes up to a minute; after that it is fast."),
+        ("Can I ask questions?", "Yes. Open Ask for Advice and type a question like \"Who should my café target in "
+         "F-7?\" or tap one of the example questions."),
+        ("Can I check an area that isn't listed?", "Yes. Open Expert tools → Location Analysis and use \"Explore "
+         "another location\" to search a place or tap on the map."),
+        ("Does it know rent or sales?", "No. GeoMarket never guesses rent, income or sales figures. Ask a "
+         "property dealer about rent and visit the area to see how busy it is."),
+    ]
+    for q, a in faq:
+        with st.expander(q):
+            st.write(a)
+
 # ==========================================================================
 # Navigation + sidebar
 # ==========================================================================
 PAGES = {
-    "home": st.Page(page_home, title="Home", icon=":material/home:", default=True, url_path="home"),
+    "find": st.Page(page_find, title="Find a Location", icon=":material/search:", default=True, url_path="find"),
+    "help": st.Page(page_help, title="How to Use", icon=":material/help:", url_path="help"),
+    "home": st.Page(page_home, title="About GeoMarket", icon=":material/info:", url_path="about"),
     "dashboard": st.Page(page_dashboard, title="Dashboard", icon=":material/dashboard:", url_path="dashboard"),
     "map": st.Page(page_map, title="Map Explorer", icon=":material/map:", url_path="map"),
     "analysis": st.Page(page_analysis, title="Location Analysis", icon=":material/target:", url_path="analysis"),
     "compare": st.Page(page_compare, title="Compare Locations", icon=":material/compare_arrows:", url_path="compare"),
-    "advisor": st.Page(page_advisor, title="Marketing Advisor", icon=":material/smart_toy:", url_path="advisor"),
-    "reports": st.Page(page_reports, title="Reports", icon=":material/picture_as_pdf:", url_path="reports"),
+    "advisor": st.Page(page_advisor, title="Ask for Advice", icon=":material/smart_toy:", url_path="advisor"),
+    "reports": st.Page(page_reports, title="Get a Report", icon=":material/picture_as_pdf:", url_path="reports"),
     "data": st.Page(page_data, title="Data & Methodology", icon=":material/database:", url_path="data"),
 }
 
-nav = st.navigation({"": [PAGES["home"]],
-                     "Analyse": [PAGES["dashboard"], PAGES["map"], PAGES["analysis"], PAGES["compare"]],
-                     "Strategy": [PAGES["advisor"], PAGES["reports"]],
-                     "About": [PAGES["data"]]})
+nav = st.navigation({"": [PAGES["find"], PAGES["advisor"], PAGES["reports"], PAGES["help"]],
+                     "Expert tools": [PAGES["dashboard"], PAGES["map"], PAGES["analysis"], PAGES["compare"],
+                                      PAGES["data"], PAGES["home"]]},
+                    position="top")
+st.logo(str(config.ROOT_DIR / "assets" / "logo_wide.png"), size="large",
+        icon_image=str(config.ROOT_DIR / "assets" / "logo_icon.png"))
 
 with st.sidebar:
-    st.markdown(f"""<div style="padding:.2rem 0 .8rem"><div style="font-size:1.35rem;font-weight:800;color:white;">
-        📍 {config.APP_NAME}</div><div style="font-size:.78rem;color:#94A3B8;">Islamabad · Rawalpindi</div></div>""",
-                unsafe_allow_html=True)
-    st.selectbox("Business category", list(config.BUSINESS_CATEGORIES), key="category")
-    st.select_slider("Analysis radius (m)", config.RADIUS_OPTIONS_M, value=config.DEFAULT_RADIUS_M, key="radius")
-    st.radio("Data mode", ["Live OpenStreetMap", "Demo (simulated)"], key="mode",
-             help="Live mode fetches real places from OpenStreetMap and automatically falls back to cached, snapshot "
-                  "or clearly labelled demo data if the service is unreachable.")
-    st.divider()
-    st.caption(f"Advisor engine: **{llm_provider() or 'Rule-based'}**")
+    st.markdown("**⚙️ Expert settings**")
+    with st.container():
+        st.selectbox("Business type (expert tools)", list(config.BUSINESS_CATEGORIES), key="category")
+        st.select_slider("Distance checked (m)", config.RADIUS_OPTIONS_M, value=config.DEFAULT_RADIUS_M, key="radius")
+        st.radio("Data", ["Live OpenStreetMap", "Demo (simulated)"], key="mode",
+                 help="Live mode uses real places from OpenStreetMap and falls back to saved or clearly labelled "
+                      "demo data if the map service is unreachable.")
+        st.caption(f"Advisor engine: **{llm_provider() or 'Rule-based'}**")
     st.caption("Map data © OpenStreetMap contributors")
 
 nav.run()

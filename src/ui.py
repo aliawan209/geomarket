@@ -19,7 +19,7 @@ CSS = f"""
 html, body, [class*="css"], .stMarkdown, .stText, button, input, textarea, select {{
     font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
 }}
-.block-container {{ padding-top: 2.4rem; padding-bottom: 3rem; max-width: 1400px; }}
+.block-container {{ padding-top: 3.2rem; padding-bottom: 3rem; max-width: 1400px; }}
 [data-testid="stSidebar"] {{ background: linear-gradient(180deg, {PALETTE['navy']} 0%, {PALETTE['navy2']} 100%); }}
 [data-testid="stSidebar"] * {{ color: #E2E8F0; }}
 [data-testid="stSidebar"] [data-baseweb="select"] *, [data-testid="stSidebar"] input {{ color: {PALETTE['text']} !important; }}
@@ -65,7 +65,18 @@ h1, h2, h3 {{ color: {PALETTE['navy']}; letter-spacing: -0.02em; }}
 .gm-step {{ font-weight: 800; color: {PALETTE['teal']}; font-size: 1.4rem; }}
 div[data-testid="stMetric"] {{ background: white; border: 1px solid {PALETTE['border']}; border-radius: 12px; padding: .6rem .9rem; }}
 .stTabs [data-baseweb="tab-list"] {{ gap: .3rem; overflow-x: auto; }}
+/* Bigger, friendlier choice buttons (pills) */
+button[data-testid^="stBaseButton-pills"] {{ font-size: 1rem !important; padding: .5rem 1rem !important;
+    min-height: 44px; border-radius: 999px !important; }}
+button[data-testid="stBaseButton-pillsActive"] {{ background: {PALETTE['teal']} !important; color: white !important;
+    border-color: {PALETTE['teal']} !important; }}
+div[data-testid="stDownloadButton"] button, div[data-testid="stButton"] button {{ min-height: 44px; }}
 @media (max-width: 640px) {{
+    html, body {{ font-size: 16px; }}
+    h3 {{ font-size: 1.2rem !important; }}
+    h4 {{ font-size: 1.05rem !important; }}
+    button[data-testid^="stBaseButton-pills"] {{ font-size: .95rem !important; padding: .45rem .8rem !important; }}
+    iframe {{ max-height: 380px; }}
     .block-container {{ padding: 1rem .8rem 2rem; }}
     .gm-hero {{ padding: 1.6rem 1.3rem; border-radius: 16px; }}
     .gm-hero h1 {{ font-size: 1.9rem; }}

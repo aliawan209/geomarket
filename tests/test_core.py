@@ -241,3 +241,18 @@ def test_snapshot_used_when_api_down(monkeypatch, tmp_path):
     df, meta = dr.get_places(LAT, LON, 1000, "F-7", mode="live")
     assert meta["status"] == config.DATA_STATUS_REAL and "snapshot" in meta["source"]
     assert meta["retrieved_at"].startswith("2026-11-01")
+
+
+def test_simple_language():
+    from src import simple
+    assert simple.verdict(85)["label"] == "Great spot"
+    assert simple.verdict(60)["label"] == "Good spot"
+    assert simple.verdict(45)["label"] == "Think twice"
+    assert simple.verdict(5)["label"] == "Not recommended"
+    assert simple.noun("Fitness centre", 1) == "gym" and simple.noun("Pharmacy") == "pharmacies"
+    results = _demo_results("Café")
+    for r in results:
+        rs = simple.reasons(r)
+        assert len(rs) == 3 and all(k in ("good", "bad", "info") for k, _ in rs)
+        assert all("score" not in t.lower() and "index" not in t.lower() for _, t in rs)  # no jargon
+    assert simple.headline(results, "Café").startswith("The best area for a café is")
