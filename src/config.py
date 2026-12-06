@@ -1,5 +1,5 @@
 """
-Central configuration for GeoMarket AI.
+Central configuration for GeoMarket.
 
 Everything a non-programmer may want to change (areas, categories, weights,
 colours) lives here so the rest of the code never needs editing.
@@ -19,7 +19,7 @@ CACHE_DIR.mkdir(parents=True, exist_ok=True)
 # so the deployed app has real data even if every Overpass server is down.
 SNAPSHOT_DIR = ROOT_DIR / "data" / "snapshot"
 
-APP_NAME = "GeoMarket AI"
+APP_NAME = "GeoMarket"
 APP_TAGLINE = "Intelligent Location & Marketing Analytics for Islamabad and Rawalpindi"
 APP_VERSION = "1.0.0"
 
@@ -180,7 +180,7 @@ OVERPASS_ENDPOINTS = [
 OVERPASS_TIMEOUT_S = 40
 OVERPASS_TOTAL_BUDGET_S = 75   # give up on live data for an area after this long
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
-USER_AGENT = f"GeoMarketAI/{APP_VERSION} (educational MBA project)"
+USER_AGENT = f"GeoMarket/{APP_VERSION} (educational MBA project)"
 CACHE_TTL_HOURS = 24 * 7   # cached OSM results are reused for a week
 
 DATA_STATUS_REAL = "Real (OpenStreetMap)"

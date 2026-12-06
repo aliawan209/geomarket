@@ -1,4 +1,4 @@
-# Builds the GeoMarket AI Android app (APK) automatically on GitHub - free.
+# Builds the GeoMarket Android app (APK) automatically on GitHub - free.
 # Runs whenever anything in the android/ folder changes, or manually from the
 # Actions tab ("Run workflow"). The APK appears under Releases -> Latest.
 name: Build Android APK
@@ -54,24 +54,24 @@ jobs:
       - name: Rename APK
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/release/*.apk out/GeoMarketAI-v1.0.${{ github.run_number }}.apk
+          cp android/app/build/outputs/apk/release/*.apk out/GeoMarket-v1.0.${{ github.run_number }}.apk
           ls -la out
 
       - name: Keep APK as a build file
         uses: actions/upload-artifact@v4
         with:
-          name: GeoMarketAI-apk
+          name: GeoMarket-apk
           path: out/*.apk
 
       - name: Publish APK as a Release (easy phone download)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-v1.0.${{ github.run_number }}
-          name: GeoMarket AI Android v1.0.${{ github.run_number }}
+          name: GeoMarket Android v1.0.${{ github.run_number }}
           make_latest: true
           files: out/*.apk
           body: |
             **Install on Android:** download the .apk below on your phone, open it, and allow
             "Install unknown apps" for your browser/Files app when asked.
 
-            The app opens your deployed GeoMarket AI web app and needs internet.
+            The app opens your deployed GeoMarket web app and needs internet.

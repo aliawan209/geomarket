@@ -1,5 +1,5 @@
 """
-AI Marketing Advisor.
+Marketing Advisor.
 
 Two engines:
 1. Rule-based engine (always available, no API key). It reads the computed
@@ -413,7 +413,7 @@ def llm_provider() -> str | None:
 
 
 SYSTEM_PROMPT = (
-    "You are GeoMarket AI, a marketing-strategy advisor for small businesses in Islamabad and "
+    "You are GeoMarket, a marketing-strategy advisor for small businesses in Islamabad and "
     "Rawalpindi, Pakistan. Answer ONLY from the JSON analytics provided. Do not invent population, "
     "income, rent, sales or demand figures. Say clearly when data is missing. Remind the user that the "
     "opportunity score is illustrative, OpenStreetMap coverage is incomplete, and absence of competitors "

@@ -41,9 +41,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 /**
- * GeoMarket AI for Android.
+ * GeoMarket for Android.
  *
- * A modern native shell around the GeoMarket AI web app (Streamlit):
+ * A modern native shell around the GeoMarket web app (Streamlit):
  *  - branded loading screen (with a "waking up the server" hint for Streamlit Cloud)
  *  - one-time setup screen for the app link (or build it in via app-config.properties)
  *  - offline screen with retry, PDF/CSV downloads to the Downloads folder, back navigation
@@ -173,10 +173,10 @@ public class MainActivity extends Activity {
         eyebrow.setPadding(0, dp(22), 0, dp(6));
         root.addView(eyebrow);
 
-        root.addView(text("GeoMarket AI", 34, Color.WHITE, true));
+        root.addView(text("GeoMarket", 34, Color.WHITE, true));
 
         TextView tag = text("Find where to open your business in Islamabad & Rawalpindi - competitors, "
-                + "customer hotspots and an AI marketing plan in one app.", 16, Color.parseColor("#CBD5E1"), false);
+                + "customer hotspots and a marketing plan in one app.", 16, Color.parseColor("#CBD5E1"), false);
         tag.setPadding(0, dp(8), 0, dp(16));
         root.addView(tag);
 
@@ -204,7 +204,7 @@ public class MainActivity extends Activity {
         root.addView(card, cardLp);
 
         card.addView(text(editing ? "Change app link" : "Connect your app", 20, TEXT, true));
-        TextView help = text("Paste the link of your deployed GeoMarket AI web app. You only need to do this once.",
+        TextView help = text("Paste the link of your deployed GeoMarket web app. You only need to do this once.",
                 14, SLATE, false);
         help.setPadding(0, dp(6), 0, dp(16));
         card.addView(help);
@@ -215,7 +215,7 @@ public class MainActivity extends Activity {
         card.addView(label);
 
         final EditText input = new EditText(this);
-        input.setHint("https://geomarket-ai.streamlit.app");
+        input.setHint("https://geomarket.streamlit.app");
         input.setHintTextColor(Color.parseColor("#94A3B8"));
         input.setTextColor(TEXT);
         input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
@@ -235,7 +235,7 @@ public class MainActivity extends Activity {
         error.setVisibility(View.GONE);
         card.addView(error);
 
-        TextView go = primaryButton("Open GeoMarket AI  →");
+        TextView go = primaryButton("Open GeoMarket  →");
         LinearLayout.LayoutParams goLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         goLp.topMargin = dp(18);
@@ -316,7 +316,7 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(true);
         s.setDisplayZoomControls(false);
         s.setMediaPlaybackRequiresUserGesture(true);
-        s.setUserAgentString(s.getUserAgentString() + " GeoMarketAI-Android/" + BuildConfig.VERSION_NAME);
+        s.setUserAgentString(s.getUserAgentString() + " GeoMarket-Android/" + BuildConfig.VERSION_NAME);
 
         CookieManager cm = CookieManager.getInstance();
         cm.setAcceptCookie(true);
@@ -371,7 +371,7 @@ public class MainActivity extends Activity {
         pulse.setRepeatCount(ValueAnimator.INFINITE);
         pulse.start();
 
-        TextView title = text("GeoMarket AI", 28, Color.WHITE, true);
+        TextView title = text("GeoMarket", 28, Color.WHITE, true);
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, dp(22), 0, dp(4));
         box.addView(title);
@@ -477,7 +477,7 @@ public class MainActivity extends Activity {
                 + "text-decoration:none;font-weight:600;font-size:16px}"
                 + ".p{background:#0FA3B1;color:#fff}.s{background:#F1F5F9;color:#0B1F3A}</style></head><body>"
                 + "<div class='card'><div class='icon'>📡</div>"
-                + "<h2>Can't reach GeoMarket AI</h2>"
+                + "<h2>Can't reach GeoMarket</h2>"
                 + "<p>Check your internet connection. If the app has been asleep, it can take up to a minute to wake up.</p>"
                 + "<p class='r'>" + android.text.Html.escapeHtml(reason) + "</p>"
                 + "<a class='p' href='geomarket://retry'>Try again</a>"
@@ -502,7 +502,7 @@ public class MainActivity extends Activity {
             if (cookies != null) req.addRequestHeader("Cookie", cookies);
             req.addRequestHeader("User-Agent", userAgent);
             req.setTitle(name);
-            req.setDescription("GeoMarket AI");
+            req.setDescription("GeoMarket");
             req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name);
             DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);

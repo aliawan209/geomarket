@@ -1,5 +1,5 @@
 """
-GeoMarket AI - Intelligent Location & Marketing Analytics
+GeoMarket - Intelligent Location & Marketing Analytics
 for Islamabad and Rawalpindi, Pakistan.
 
 Run locally with:   streamlit run app.py
@@ -164,11 +164,11 @@ def add_location_form(key: str) -> None:
 # ==========================================================================
 def page_home():
     cat, radius, mode = settings()
-    ui.hero(config.APP_NAME, "Make smarter location decisions. GeoMarket AI combines OpenStreetMap data, spatial "
+    ui.hero(config.APP_NAME, "Make smarter location decisions. GeoMarket combines OpenStreetMap data, spatial "
             "analytics and marketing strategy to show where competitors cluster, where customers come from, and "
             "how to position a new business in Islamabad and Rawalpindi.",
             eyebrow="Location intelligence for entrepreneurs",
-            pills=["12 research areas", "8 business types", "Explainable scoring", "AI marketing advisor", "PDF reports"])
+            pills=["12 research areas", "8 business types", "Explainable scoring", "marketing advisor", "PDF reports"])
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
@@ -180,11 +180,11 @@ def page_home():
     with c4:
         st.page_link(PAGES["reports"], label="Download a report", icon=":material/picture_as_pdf:")
 
-    ui.section("What GeoMarket AI does", "Six connected tools that take you from raw map data to a marketing plan.")
+    ui.section("What GeoMarket does", "Six connected tools that take you from raw map data to a marketing plan.")
     feats = [("01", "Interactive geospatial map", "Explore cafés, restaurants, shops, universities, offices and malls; filter, search and inspect any place."),
              ("02", "Competitor intelligence", "Count competitors, measure clustering and spacing, find complementary businesses and potential micro-gaps."),
              ("03", "Opportunity score", "A transparent 0-100 index with five weighted factors you can adjust - every point is explained."),
-             ("04", "AI marketing advisor", "Ask questions in plain English and get STP, differentiation and 7P recommendations grounded in the data."),
+             ("04", "marketing advisor", "Ask questions in plain English and get STP, differentiation and 7P recommendations grounded in the data."),
              ("05", "Location comparison", "Benchmark two or more areas side by side with radar, bar and mix charts."),
              ("06", "Professional reports", "Export a PDF with map, competitor analysis, score, recommendations and data sources.")]
     for row in (feats[:3], feats[3:]):
@@ -210,7 +210,7 @@ def page_home():
             "customer demand</b>. The app never invents population, income, revenue or demand figures. Use it to build "
             "a shortlist, then validate with site visits.")
     st.caption(f"Current settings: **{cat}**, radius **{radius} m**, data mode **{'Demo' if mode == 'demo' else 'Live OpenStreetMap'}**. "
-               f"AI engine: **{llm_provider() or 'rule-based (no key)'}**.")
+               f"Advisor engine: **{llm_provider() or 'rule-based (no key)'}**.")
 
 
 def page_dashboard():
@@ -491,9 +491,9 @@ def page_compare():
 def page_advisor():
     cat, radius, _ = settings()
     provider = llm_provider()
-    engine_html = (f'<span class="gm-badge ai">AI engine: {provider} (grounded in app data)</span>' if provider
+    engine_html = (f'<span class="gm-badge ai">Advisor engine: {provider} (grounded in app data)</span>' if provider
                    else '<span class="gm-badge real">Rule-based analytics engine - no API key required</span>')
-    ui.page_header("AI Marketing Advisor", "Ask marketing and location questions. Answers are generated from the "
+    ui.page_header("Marketing Advisor", "Ask marketing and location questions. Answers are generated from the "
                    "app's computed analytics - never from invented figures.", "Feature E")
     st.markdown(engine_html, unsafe_allow_html=True)
     if not provider:
@@ -586,7 +586,7 @@ def page_reports():
         with st.spinner("Building report..."):
             results = get_results(picked, cat)
             pdf = generate_pdf(results, cat, include_marketing=mk, prepared_for=who)
-        st.session_state["pdf"] = (pdf, f"GeoMarketAI_{cat.replace(' ', '_')}_{datetime.now():%Y%m%d_%H%M}.pdf", len(results))
+        st.session_state["pdf"] = (pdf, f"GeoMarket_{cat.replace(' ', '_')}_{datetime.now():%Y%m%d_%H%M}.pdf", len(results))
         if any(r.is_demo for r in results):
             st.warning("The report is labelled as demonstration data because live data was unavailable.")
     if st.session_state.get("pdf"):
@@ -665,7 +665,7 @@ PAGES = {
     "map": st.Page(page_map, title="Map Explorer", icon=":material/map:", url_path="map"),
     "analysis": st.Page(page_analysis, title="Location Analysis", icon=":material/target:", url_path="analysis"),
     "compare": st.Page(page_compare, title="Compare Locations", icon=":material/compare_arrows:", url_path="compare"),
-    "advisor": st.Page(page_advisor, title="AI Marketing Advisor", icon=":material/smart_toy:", url_path="advisor"),
+    "advisor": st.Page(page_advisor, title="Marketing Advisor", icon=":material/smart_toy:", url_path="advisor"),
     "reports": st.Page(page_reports, title="Reports", icon=":material/picture_as_pdf:", url_path="reports"),
     "data": st.Page(page_data, title="Data & Methodology", icon=":material/database:", url_path="data"),
 }
@@ -685,7 +685,7 @@ with st.sidebar:
              help="Live mode fetches real places from OpenStreetMap and automatically falls back to cached, snapshot "
                   "or clearly labelled demo data if the service is unreachable.")
     st.divider()
-    st.caption(f"AI engine: **{llm_provider() or 'Rule-based'}**")
+    st.caption(f"Advisor engine: **{llm_provider() or 'Rule-based'}**")
     st.caption("Map data © OpenStreetMap contributors")
 
 nav.run()

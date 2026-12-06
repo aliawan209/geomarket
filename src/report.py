@@ -143,13 +143,13 @@ def generate_pdf(results: list, category: str, include_marketing: bool = True,
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm,
                             topMargin=1.6 * cm, bottomMargin=1.8 * cm,
-                            title=f"GeoMarket AI report - {category}", author=config.APP_NAME)
+                            title=f"GeoMarket report - {category}", author=config.APP_NAME)
     story = []
     any_demo = any(r.is_demo for r in results)
     now = datetime.now().strftime("%d %B %Y, %H:%M")
 
     # ----- Cover / summary
-    story.append(Paragraph("GeoMarket AI", ParagraphStyle("brand", parent=BODY, textColor=TEAL, fontSize=10,
+    story.append(Paragraph("GeoMarket", ParagraphStyle("brand", parent=BODY, textColor=TEAL, fontSize=10,
                                                          fontName="Helvetica-Bold")))
     story.append(Paragraph(f"Location &amp; Marketing Analysis: {_clean(category)}", H1))
     story.append(Paragraph(f"Locations: {_clean(', '.join(r.name for r in results))}<br/>"

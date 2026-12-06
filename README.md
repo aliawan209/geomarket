@@ -1,8 +1,8 @@
-# 📍 GeoMarket AI
+# 📍 GeoMarket
 
 **Intelligent Location & Marketing Analytics for Islamabad and Rawalpindi, Pakistan**
 
-GeoMarket AI helps entrepreneurs decide *where* to open a business and *how* to market it. It combines real
+GeoMarket helps entrepreneurs decide *where* to open a business and *how* to market it. It combines real
 OpenStreetMap data, spatial analytics and marketing frameworks (STP, differentiation, 7Ps) in one web app.
 
 > ⚠️ **Responsible use:** the Opportunity Score is an illustrative, explainable index, not a validated
@@ -20,7 +20,7 @@ OpenStreetMap data, spatial analytics and marketing frameworks (STP, differentia
 | **Map Explorer** | Interactive map of cafés, restaurants, shops, universities, offices, malls…; filter, search, click markers for details, click the map to analyse any point |
 | **Location Analysis** | Business environment, competitor intelligence (count, density, spacing, clustering, gap map, complementary businesses), Opportunity Score with adjustable weights |
 | **Compare Locations** | Radar, bar and mix charts comparing two or more areas |
-| **AI Marketing Advisor** | Ask questions in plain English; generate a 7-section marketing report |
+| **Marketing Advisor** | Ask questions in plain English; generate a 7-section marketing report |
 | **Reports** | Download a professional PDF (map, competitors, score, recommendations, sources, limitations) |
 | **Data & Methodology** | Sources, retrieval times, data quality, all scoring assumptions |
 
@@ -66,7 +66,7 @@ they don't), so empty areas are never automatically treated as perfect opportuni
 
 ---
 
-## The AI Marketing Advisor
+## The Marketing Advisor
 
 * **Without an API key (default, free):** a rule-based engine reads the app's computed numbers and applies
   marketing frameworks. Every statement is traceable to the data. Nothing is invented.
@@ -108,7 +108,7 @@ To stop the app press `Ctrl + C` in the terminal.
 1. Copy `.env.example` and rename the copy to `.env`.
 2. Paste **one** API key, e.g. `ANTHROPIC_API_KEY=sk-ant-...`
    (Get keys from console.anthropic.com, platform.openai.com, or aistudio.google.com; Gemini has a free tier.)
-3. Restart the app. The sidebar will show the AI engine name.
+3. Restart the app. The sidebar will show the advisor engine name.
 
 Your `.env` file is listed in `.gitignore`, so it is never uploaded to GitHub.
 
@@ -127,18 +127,18 @@ show real data even if every Overpass server is temporarily down.
 ## Deploy free on Streamlit Community Cloud
 
 1. **Create a GitHub account** at <https://github.com> (free).
-2. **Create a new repository** (e.g. `geomarket-ai`), set it to *Public*.
+2. **Create a new repository** (e.g. `geomarket`), set it to *Public*.
 3. **Upload the project:** on the repository page click *Add file → Upload files*, drag in **all** files and folders
    from the project (including the `.streamlit`, `src`, `data`, `tests` folders), then click *Commit changes*.
    Do **not** upload a `.env` file.
-   *(Or, if you know Git: `git init`, `git add .`, `git commit -m "GeoMarket AI"`, `git push`.)*
+   *(Or, if you know Git: `git init`, `git add .`, `git commit -m "GeoMarket"`, `git push`.)*
 4. Go to <https://share.streamlit.io>, sign in with GitHub, click **Create app → Deploy a public app from GitHub**.
 5. Choose your repository, branch `main`, main file `app.py`. Under *Advanced settings*, choose Python **3.12**.
 6. *(Optional AI)* In *Advanced settings → Secrets*, paste one key, for example:
    ```toml
    ANTHROPIC_API_KEY = "sk-ant-..."
    ```
-7. Click **Deploy**. After a few minutes you get a public link like `https://geomarket-ai.streamlit.app`.
+7. Click **Deploy**. After a few minutes you get a public link like `https://geomarket.streamlit.app`.
 
 The app is only deployed once Streamlit shows it running at your link. To update it, upload changed files to
 GitHub; Streamlit redeploys automatically.
@@ -147,7 +147,7 @@ GitHub; Streamlit redeploys automatically.
 
 ## 📱 Android app (APK)
 
-The `android/` folder contains a small Android app that opens your deployed GeoMarket AI website
+The `android/` folder contains a small Android app that opens your deployed GeoMarket website
 full-screen, with its own icon. It supports PDF/CSV downloads (saved to *Downloads*), the phone's back
 button, and an offline screen with a *Try again* button. It needs internet, because the analysis runs
 on the Streamlit server.
@@ -160,7 +160,7 @@ APK → Run workflow*.
 
 **Set the app's link (once your Streamlit app is deployed):**
 1. On GitHub, open `android/app-config.properties` and click the ✏️ pencil icon.
-2. Change the last line to your link, e.g. `APP_URL=https://geomarket-ai.streamlit.app`
+2. Change the last line to your link, e.g. `APP_URL=https://geomarket.streamlit.app`
 3. Click *Commit changes*. GitHub rebuilds the APK with the link built in.
 
 If you skip this, the app asks for the link the first time it opens and remembers it.

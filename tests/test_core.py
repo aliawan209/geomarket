@@ -1,4 +1,4 @@
-"""Automated tests for GeoMarket AI. Run with:  python -m pytest -q"""
+"""Automated tests for GeoMarket. Run with:  python -m pytest -q"""
 import pandas as pd
 import pytest
 import requests
