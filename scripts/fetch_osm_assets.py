@@ -43,22 +43,22 @@ def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
-def fetch(lat, lon, radius):
+def fetch(lat, lon, radius, start=0):
     data = urllib.parse.urlencode({"data": build_overpass_query(lat, lon, radius)}).encode()
     last = None
-    for attempt in range(3):
-        for url in config.OVERPASS_ENDPOINTS:
-            try:
-                req = urllib.request.Request(url, data=data, headers={"User-Agent": config.USER_AGENT})
-                with urllib.request.urlopen(req, timeout=90) as r:
-                    payload = json.loads(r.read().decode("utf-8"))
-                if payload.get("elements"):
-                    return payload["elements"], url
-                last = f"{url}: empty"
-            except Exception as exc:  # noqa: BLE001
-                last = f"{url}: {type(exc).__name__}"
-            time.sleep(3)
-        time.sleep(10 * (attempt + 1))
+    eps = config.OVERPASS_ENDPOINTS
+    for i in range(len(eps) * 2):  # each server at most twice, different start per area
+        url = eps[(start + i) % len(eps)]
+        try:
+            req = urllib.request.Request(url, data=data, headers={"User-Agent": config.USER_AGENT})
+            with urllib.request.urlopen(req, timeout=45) as r:
+                payload = json.loads(r.read().decode("utf-8"))
+            if payload.get("elements"):
+                return payload["elements"], url
+            last = f"{url}: empty"
+        except Exception as exc:  # noqa: BLE001
+            last = f"{url}: {type(exc).__name__}"
+        time.sleep(2)
     raise RuntimeError(last)
 
 
@@ -71,22 +71,27 @@ def slim(el):
 
 def main(radius=config.DEFAULT_RADIUS_M):
     OUT.mkdir(parents=True, exist_ok=True)
-    ok = 0
-    for name, a in config.AREAS.items():
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(job):
+        idx, (name, a) = job
         target = OUT / f"{slug(name)}.json"
         try:
-            elements, url = fetch(a["lat"], a["lon"], radius)
+            elements, url = fetch(a["lat"], a["lon"], radius, start=idx)
             target.write_text(json.dumps({
                 "area": name, "radius_m": radius,
                 "retrieved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "source": "OpenStreetMap contributors (ODbL) via Overpass API",
                 "elements": [slim(e) for e in elements]}, ensure_ascii=False, separators=(",", ":")),
                 encoding="utf-8")
-            ok += 1
-            print(f"OK   {name}: {len(elements)} places")
+            print(f"OK   {name}: {len(elements)} places", flush=True)
+            return 1
         except Exception as exc:  # noqa: BLE001
-            print(f"FAIL {name}: {exc}")
-        time.sleep(2)
+            print(f"FAIL {name}: {exc}", flush=True)
+            return 0
+
+    with ThreadPoolExecutor(max_workers=4) as pool:  # one per server
+        ok = sum(pool.map(one, enumerate(config.AREAS.items())))
     print(f"{ok}/{len(config.AREAS)} areas saved to {OUT}")
 
 
