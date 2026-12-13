@@ -1,6 +1,7 @@
-# Builds the GeoMarket Android app (APK) automatically on GitHub - free.
-# Runs whenever anything in the android/ folder changes, or manually from the
-# Actions tab ("Run workflow"). The APK appears under Releases -> Latest.
+# Builds the GeoMarket Android app automatically on GitHub - free.
+# 1. Downloads real OpenStreetMap data for the 12 areas and puts it inside the app
+# 2. Runs the tests that check the phone gives the same answers as the website
+# 3. Builds and signs the APK and publishes it under Releases -> Latest
 name: Build Android APK
 
 on:
@@ -8,11 +9,13 @@ on:
     branches: [main]
     paths:
       - "android/**"
+      - "scripts/**"
+      - "src/config.py"
       - ".github/workflows/build-apk.yml"
   workflow_dispatch:
 
 permissions:
-  contents: write   # needed to publish the APK as a Release
+  contents: write
 
 jobs:
   build:
@@ -21,14 +24,16 @@ jobs:
       - name: Get the code
         uses: actions/checkout@v4
 
+      - name: Download real OpenStreetMap data into the app
+        run: python3 scripts/fetch_osm_assets.py
+        continue-on-error: true
+
       - name: Install Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      # GitHub's ubuntu runners already include the Android SDK (ANDROID_HOME);
-      # Gradle downloads any missing platform/build-tools automatically.
       - name: Accept Android SDK licences
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
@@ -37,25 +42,31 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Build the APK
+      - name: Test and build the APK
         working-directory: android
-        env:
-          APP_URL: ${{ vars.APP_URL }}   # optional repository variable; otherwise app-config.properties
-        # Public library servers sometimes rate-limit GitHub's machines (HTTP 429),
-        # so retry the build up to 3 times before giving up.
+        # Public library servers sometimes rate-limit GitHub's machines, so retry up to 3 times.
         run: |
           for attempt in 1 2 3; do
-            if gradle assembleRelease --no-daemon --stacktrace; then exit 0; fi
-            echo "Build attempt $attempt failed - retrying in $((attempt * 30))s"
+            if gradle testDebugUnitTest assembleRelease --no-daemon --stacktrace; then exit 0; fi
+            echo "Attempt $attempt failed - retrying in $((attempt * 30))s"
             sleep $((attempt * 30))
           done
           exit 1
 
+      - name: Keep test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: android/app/build/reports/tests/
+          if-no-files-found: ignore
+
       - name: Rename APK
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/release/*.apk out/GeoMarket-v1.0.${{ github.run_number }}.apk
+          cp android/app/build/outputs/apk/release/*.apk out/GeoMarket-v2.0.${{ github.run_number }}.apk
           ls -la out
+          echo "Bundled areas: $(ls android/app/src/main/assets/osm/*.json 2>/dev/null | wc -l)"
 
       - name: Keep APK as a build file
         uses: actions/upload-artifact@v4
@@ -66,12 +77,12 @@ jobs:
       - name: Publish APK as a Release (easy phone download)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-v1.0.${{ github.run_number }}
-          name: GeoMarket Android v1.0.${{ github.run_number }}
+          tag_name: apk-v2.0.${{ github.run_number }}
+          name: GeoMarket Android v2.0.${{ github.run_number }}
           make_latest: true
           files: out/*.apk
           body: |
-            **Install on Android:** download the .apk below on your phone, open it, and allow
-            "Install unknown apps" for your browser/Files app when asked.
+            **GeoMarket for Android: a native app with real map data built in.**
 
-            The app opens your deployed GeoMarket web app and needs internet.
+            Install: download the .apk below on your phone, open it, and allow
+            "Install unknown apps" when asked. It installs over earlier versions.

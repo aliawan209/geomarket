@@ -1,13 +1,8 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
 }
 
-// Read the website link from app-config.properties (or the APP_URL
-// environment variable set by the GitHub build).
-def cfg = new Properties()
-def cfgFile = rootProject.file('app-config.properties')
-if (cfgFile.exists()) { cfgFile.withInputStream { cfg.load(it) } }
-def appUrl = (System.getenv('APP_URL') ?: cfg.getProperty('APP_URL', '')).trim().replace('"', '')
 def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
 
 android {
@@ -19,12 +14,11 @@ android {
         minSdk 24
         targetSdk 34
         versionCode runNumber
-        versionName "1.0.${runNumber}"
-        buildConfigField 'String', 'APP_URL', "\"${appUrl}\""
+        versionName "2.0.${runNumber}"
+        vectorDrawables { useSupportLibrary true }
     }
 
-    // A fixed signing key, so a new APK installs over the old one.
-    // (Fine for sharing the APK directly; the Play Store needs its own key.)
+    // Same signing key as earlier versions, so this installs over the old app.
     signingConfigs {
         shared {
             storeFile rootProject.file('geomarket.keystore')
@@ -35,9 +29,7 @@ android {
     }
 
     buildTypes {
-        debug {
-            signingConfig signingConfigs.shared
-        }
+        debug { signingConfig signingConfigs.shared }
         release {
             minifyEnabled false
             signingConfig signingConfigs.shared
@@ -45,16 +37,39 @@ android {
     }
 
     buildFeatures {
+        compose true
         buildConfig true
     }
+    composeOptions { kotlinCompilerExtensionVersion '1.5.14' }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
+    kotlinOptions { jvmTarget = '17' }
+
+    packaging { resources { excludes += '/META-INF/{AL2.0,LGPL2.1}' } }
 
     lint {
         abortOnError false
         checkReleaseBuilds false
     }
+}
+
+dependencies {
+    def composeBom = platform('androidx.compose:compose-bom:2024.06.00')
+    implementation composeBom
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-graphics'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-core'
+    implementation 'androidx.activity:activity-compose:1.9.0'
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.8.2'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+    implementation 'org.osmdroid:osmdroid-android:6.1.18'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
 }

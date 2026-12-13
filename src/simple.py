@@ -80,7 +80,7 @@ def reasons(result: AreaResult) -> list[tuple[str, str]]:
     from . import config
     relevant = set(config.GENERATOR_RELEVANCE.get(cat, {})) | set(config.INSTITUTION_RELEVANCE.get(cat, {}))
     found = []
-    for key in sorted(relevant, key=lambda k: -_count(result, k)):
+    for key in sorted(relevant, key=lambda k: (-_count(result, k), k)):
         if key in CUSTOMER_PLACES and _count(result, key) > 0:
             c = _count(result, key)
             one, many = CUSTOMER_PLACES[key]

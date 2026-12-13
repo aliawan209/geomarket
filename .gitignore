@@ -25,3 +25,5 @@ android/build/
 android/app/build/
 android/local.properties
 *.apk
+# Map data is downloaded fresh into the app on every GitHub build
+android/app/src/main/assets/osm/*.json
